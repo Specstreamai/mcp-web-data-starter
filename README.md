@@ -6,7 +6,7 @@ Every config points at the hosted SpecStream MCP server, `https://api.specstream
 
 ## 1. Get a key
 
-Create a free account at [specstream.ai/signup](https://specstream.ai/signup): $2 of credit, no card, enough for 2,000 fast searches or 2,500 pages. Then copy a key from **Agents & API** and keep it in your shell:
+Create a free account at [specstream.ai/signup](https://specstream.ai/signup): $2 of credit, no card, enough for 2,000 fast searches or 2,500 pages. For more, $49 once buys 80,000 fast searches that never expire at [specstream.ai/deals](https://specstream.ai/deals). Then copy a key from **Agents & API** and keep it in your shell:
 
 ```sh
 export SPECSTREAM_API_KEY=...
