@@ -1,16 +1,15 @@
 {
   "mcpServers": {
     "specstream": {
-      "command": "npx",
+      "command": "uvx",
       "args": [
-        "-y",
-        "mcp-remote",
-        "https://api.specstream.ai/mcp?tools=search",
-        "--header",
-        "Authorization:${SPECSTREAM_AUTH}"
+        "--from",
+        "specstream-mcp-stdio>=1.2.10",
+        "specstream-mcp-stdio"
       ],
       "env": {
-        "SPECSTREAM_AUTH": "Bearer YOUR_SPECSTREAM_API_KEY"
+        "SPECSTREAM_API_KEY": "YOUR_SPECSTREAM_API_KEY",
+        "SPECSTREAM_MCP_TOOLS": "search"
       }
     }
   }

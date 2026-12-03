@@ -23,6 +23,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 BASE = "https://api.specstream.ai/mcp"
 KEY_PLACEHOLDER = "YOUR_SPECSTREAM_API_KEY"
+STDIO_ARGS = ["--from", "specstream-mcp-stdio>=1.2.10", "specstream-mcp-stdio"]
 PRESETS = {
     "search": "search_web, read_pages, list_web_searches, get_web_search ($1 per 1,000 fast searches, $0.80 per 1,000 pages)",
     "links": "check_domain_authority, get_backlinks, get_anchor_texts, get_site_intelligence (own web index link graph)",
@@ -36,15 +37,12 @@ def url(preset: str) -> str:
 
 
 def stdio_entry(preset: str) -> dict:
-    """Claude Desktop starts local servers only. The full set runs through SpecStream's own
-    stdio proxy on PyPI; a preset needs its ?tools= URL, so it runs through the mcp-remote bridge."""
-    if preset == "full":
-        return {"command": "uvx", "args": ["specstream-mcp-stdio"], "env": {"SPECSTREAM_API_KEY": KEY_PLACEHOLDER}}
-    return {
-        "command": "npx",
-        "args": ["-y", "mcp-remote", url(preset), "--header", "Authorization:${SPECSTREAM_AUTH}"],
-        "env": {"SPECSTREAM_AUTH": "Bearer " + KEY_PLACEHOLDER},
-    }
+    """Claude Desktop starts local servers only, so every preset runs through SpecStream's own
+    stdio proxy on PyPI. SPECSTREAM_MCP_TOOLS picks the preset (specstream-mcp-stdio 1.2.10 and up)."""
+    env = {"SPECSTREAM_API_KEY": KEY_PLACEHOLDER}
+    if preset != "full":
+        env["SPECSTREAM_MCP_TOOLS"] = preset
+    return {"command": "uvx", "args": STDIO_ARGS, "env": env}
 
 
 # client: (project path, global path, top key, entry builder, format)

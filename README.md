@@ -21,7 +21,7 @@ curl -fsSL https://raw.githubusercontent.com/Specstreamai/mcp-web-data-starter/m
 | Client | `<client>` | File it writes |
 |---|---|---|
 | Claude Code | `claude-code` | `.mcp.json` (or `claude mcp add` when the CLI is on your PATH) |
-| Claude Desktop | `claude-desktop` | `claude_desktop_config.json` (`full` through SpecStream's `specstream-mcp-stdio` proxy, presets through `mcp-remote`) |
+| Claude Desktop | `claude-desktop` | `claude_desktop_config.json`, through SpecStream's `specstream-mcp-stdio` proxy on PyPI, preset set by `SPECSTREAM_MCP_TOOLS` |
 | Cursor | `cursor` | `.cursor/mcp.json`, or `~/.cursor/mcp.json` with `--global` |
 | Windsurf | `windsurf` | `~/.codeium/windsurf/mcp_config.json` |
 | Cline | `cline` | `cline_mcp_settings.json` (Streamable HTTP) |
@@ -90,33 +90,24 @@ url = "https://api.specstream.ai/mcp?tools=search"
 bearer_token_env_var = "SPECSTREAM_API_KEY"
 ```
 
-**Claude Desktop** starts local servers only. The full set runs through SpecStream's stdio proxy on PyPI, which needs [`uv`](https://docs.astral.sh/uv/):
+**Claude Desktop** starts local servers only, so every preset runs through SpecStream's stdio proxy on PyPI, [`specstream-mcp-stdio`](https://pypi.org/project/specstream-mcp-stdio/) 1.2.10 or later, which needs [`uv`](https://docs.astral.sh/uv/). `SPECSTREAM_MCP_TOOLS` picks the preset: `search`, `links` or `dora`, or several joined by commas. Leave it out for the full set.
 
 ```json
 {
   "mcpServers": {
     "specstream": {
       "command": "uvx",
-      "args": ["specstream-mcp-stdio"],
-      "env": { "SPECSTREAM_API_KEY": "YOUR_SPECSTREAM_API_KEY" }
+      "args": ["--from", "specstream-mcp-stdio>=1.2.10", "specstream-mcp-stdio"],
+      "env": {
+        "SPECSTREAM_API_KEY": "YOUR_SPECSTREAM_API_KEY",
+        "SPECSTREAM_MCP_TOOLS": "search"
+      }
     }
   }
 }
 ```
 
-A preset runs through the `mcp-remote` bridge, which needs Node.js:
-
-```json
-{
-  "mcpServers": {
-    "specstream": {
-      "command": "npx",
-      "args": ["-y", "mcp-remote", "https://api.specstream.ai/mcp?tools=search", "--header", "Authorization:${SPECSTREAM_AUTH}"],
-      "env": { "SPECSTREAM_AUTH": "Bearer YOUR_SPECSTREAM_API_KEY" }
-    }
-  }
-}
-```
+No Node.js and no `mcp-remote` bridge: one Python process speaks stdio to Claude Desktop and Streamable HTTP to `https://api.specstream.ai/mcp?tools=search`.
 
 Claude Desktop and Cline cannot read your shell, so the installer writes the key from `SPECSTREAM_API_KEY` into their local config for you.
 

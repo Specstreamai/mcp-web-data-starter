@@ -30,8 +30,10 @@ class Configs(unittest.TestCase):
             for preset in starter.PRESETS:
                 text = starter.render(client, preset)
                 doc = tomllib.loads(text) if starter.CLIENTS[client]["fmt"] == "toml" else json.loads(text)
-                if (client, preset) == ("claude-desktop", "full"):
-                    self.assertEqual(doc["mcpServers"]["specstream"]["args"], ["specstream-mcp-stdio"])
+                if client == "claude-desktop":
+                    entry = doc["mcpServers"]["specstream"]
+                    self.assertEqual((entry["command"], entry["args"]), ("uvx", starter.STDIO_ARGS))
+                    self.assertEqual(entry["env"].get("SPECSTREAM_MCP_TOOLS"), None if preset == "full" else preset)
                     continue
                 want = "https://api.specstream.ai/mcp" + ("" if preset == "full" else f"?tools={preset}")
                 self.assertIn(json.dumps(want), json.dumps(doc), (client, preset))
@@ -78,12 +80,13 @@ class Install(unittest.TestCase):
             with mock.patch.dict(os.environ, {"SPECSTREAM_API_KEY": "sk_test_123"}), mock.patch.object(starter, "global_path", return_value=cfg):
                 starter.install("claude-desktop", "search", use_global=True, dry_run=False)
             entry = json.loads(cfg.read_text())["mcpServers"]["specstream"]
-            self.assertIn("https://api.specstream.ai/mcp?tools=search", entry["args"])
-            self.assertEqual(entry["env"]["SPECSTREAM_AUTH"], "Bearer sk_test_123")
+            self.assertEqual(entry["env"]["SPECSTREAM_MCP_TOOLS"], "search")
+            self.assertEqual(entry["env"]["SPECSTREAM_API_KEY"], "sk_test_123")
             with mock.patch.dict(os.environ, {}, clear=True), mock.patch.object(starter, "global_path", return_value=cfg):
                 starter.install("claude-desktop", "full", use_global=True, dry_run=False)
             entry = json.loads(cfg.read_text())["mcpServers"]["specstream"]
-            self.assertEqual(entry["args"], ["specstream-mcp-stdio"])
+            self.assertEqual(entry["args"], starter.STDIO_ARGS)
+            self.assertNotIn("SPECSTREAM_MCP_TOOLS", entry["env"])
             self.assertEqual(entry["env"]["SPECSTREAM_API_KEY"], "sk_test_123")
 
     def test_cline_header_filled_and_placeholder_without_key(self):

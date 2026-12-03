@@ -3,6 +3,8 @@
     "specstream": {
       "command": "uvx",
       "args": [
+        "--from",
+        "specstream-mcp-stdio>=1.2.10",
         "specstream-mcp-stdio"
       ],
       "env": {
