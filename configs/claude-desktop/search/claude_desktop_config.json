@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "specstream": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "mcp-remote",
+        "https://api.specstream.ai/mcp?tools=search",
+        "--header",
+        "Authorization:${SPECSTREAM_AUTH}"
+      ],
+      "env": {
+        "SPECSTREAM_AUTH": "Bearer YOUR_SPECSTREAM_API_KEY"
+      }
+    }
+  }
+}

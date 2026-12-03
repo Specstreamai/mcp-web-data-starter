@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "specstream": {
+      "serverUrl": "https://api.specstream.ai/mcp?tools=search",
+      "headers": {
+        "Authorization": "Bearer ${env:SPECSTREAM_API_KEY}"
+      }
+    }
+  }
+}

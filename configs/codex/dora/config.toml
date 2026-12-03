@@ -1,0 +1,3 @@
+[mcp_servers.specstream]
+url = "https://api.specstream.ai/mcp?tools=dora"
+bearer_token_env_var = "SPECSTREAM_API_KEY"

@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "specstream": {
+      "type": "streamableHttp",
+      "url": "https://api.specstream.ai/mcp?tools=dora",
+      "headers": {
+        "Authorization": "Bearer YOUR_SPECSTREAM_API_KEY"
+      },
+      "disabled": false,
+      "autoApprove": []
+    }
+  }
+}
