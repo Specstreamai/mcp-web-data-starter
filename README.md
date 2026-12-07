@@ -1,143 +1,78 @@
-# MCP web data starter
+# SpecStream MCP Server
 
-Give Claude Code, Claude Desktop, Cursor, Windsurf, Cline, Codex, OpenCode or VS Code Copilot live web search, page reading, a backlink and authority graph, and EU DORA subprocessor data, with one command or one copied file.
+Official Model Context Protocol (MCP) server and quick start kit for **SpecStream**, the live web data engine.
 
-Every config points at the hosted SpecStream MCP server, `https://api.specstream.ai/mcp` (Streamable HTTP, Bearer key or OAuth), listed on the official MCP Registry as `ai.specstream/specstream`.
+SpecStream indexes **146,484,199+ live verified CSV and Excel datasets** across **347+ sharded families** and **66 languages**, searchable keyless via REST API, live MCP, and NLWeb.
 
-## 1. Get a key
+## Live Endpoints and Discovery
 
-Create a free account at [specstream.ai/signup](https://specstream.ai/signup): $2 of credit, no card, enough for 2,000 fast searches or 2,500 pages. For more, $49 once buys 80,000 fast searches that never expire at [specstream.ai/deals](https://specstream.ai/deals). Then copy a key from **Agents & API** and keep it in your shell:
+* **Official MCP Registry version:** `1.4.4`
+* **Live MCP endpoint:** `POST https://specstream.ai/mcp` (primary catalog tool: `find_ready_list`)
+* **MCP Server Card:** https://specstream.ai/.well-known/mcp/server-card.json
+* **Keyless Dataset Search API:** `GET https://specstream.ai/v1/data/lists/search?q=private+equity&limit=5`
+* **NLWeb Endpoint:** `https://specstream.ai/ask`
+* **Full Catalog Index for LLMs:** https://specstream.ai/llms-full.txt
+* **50 Agent and BI Workflow Templates:** https://github.com/Specstreamai/specstream-workflow-templates
 
-```sh
-export SPECSTREAM_API_KEY=...
-```
+## One Line MCP Client Configuration
 
-## 2. Install in one command
-
-```sh
-curl -fsSL https://raw.githubusercontent.com/Specstreamai/mcp-web-data-starter/main/install.sh | sh -s -- <client> <preset>
-```
-
-| Client | `<client>` | File it writes |
-|---|---|---|
-| Claude Code | `claude-code` | `.mcp.json` (or `claude mcp add` when the CLI is on your PATH) |
-| Claude Desktop | `claude-desktop` | `claude_desktop_config.json`, through SpecStream's `specstream-mcp-stdio` proxy on PyPI, preset set by `SPECSTREAM_MCP_TOOLS` |
-| Cursor | `cursor` | `.cursor/mcp.json`, or `~/.cursor/mcp.json` with `--global` |
-| Windsurf | `windsurf` | `~/.codeium/windsurf/mcp_config.json` |
-| Cline | `cline` | `cline_mcp_settings.json` (Streamable HTTP) |
-| OpenAI Codex CLI | `codex` | `~/.codex/config.toml` |
-| OpenCode | `opencode` | `opencode.json`, or `~/.config/opencode/opencode.json` with `--global` |
-| VS Code Copilot | `vscode` | `.vscode/mcp.json` (asks for the key once, stores it encrypted) |
-
-The installer merges into the file you already have, keeps your other servers and saves the old file as `.bak`. Add `--dry-run` to print the result first. From a clone: `python3 starter.py install cursor --preset search`.
-
-## 3. Pick a preset
-
-A preset lists only the tools a job needs, so the agent reads a smaller tool list and calls the right tool.
-
-| Preset | URL | Tools | Price |
-|---|---|---|---|
-| `search` | `/mcp?tools=search` | `search_web`, `read_pages`, `list_web_searches`, `get_web_search` | $1 per 1,000 fast searches, $0.80 per 1,000 pages |
-| `links` | `/mcp?tools=links` | `check_domain_authority`, `get_backlinks`, `get_anchor_texts`, `get_site_intelligence`, from SpecStream's own web index of 223.9 million scored domains | from $0.50 per 1,000 authority calls |
-| `dora` | `/mcp?tools=dora` | `get_dora_subprocessors`: a vendor's subprocessors as DORA Register of Information `B_05.01` and `B_05.02` rows with GLEIF LEIs | $0.05 a lookup |
-| `full` | `/mcp` | everything above, plus deep research, cited reports, saved lists, schedules and exports | per call |
-
-Every ready file is in [`configs/<client>/<preset>/`](configs). None holds a key.
-
-## 4. Check the connection
-
-```sh
-python3 verify_mcp.py --preset links      # Python 3.9+, no dependencies
-node verify_mcp.mjs --preset links        # Node 18+
-```
-
-```text
-https://api.specstream.ai/mcp?tools=links
-server: specstream 1.4.0
-4 tools: check_domain_authority, get_backlinks, get_anchor_texts, get_site_intelligence
-OK
-```
-
-It runs the MCP `initialize` handshake and `tools/list`, and exits 0 only when every tool of the preset is listed.
-
-## Copy by hand
-
-**Claude Code**
-
-```sh
-claude mcp add --transport http specstream "https://api.specstream.ai/mcp?tools=search" \
-  --header "Authorization: Bearer $SPECSTREAM_API_KEY"
-```
-
-**Cursor** `.cursor/mcp.json`
+Add SpecStream to Claude Desktop, Claude Code, Cursor, Windsurf, Cline, Codex, or any MCP compatible client:
 
 ```json
 {
   "mcpServers": {
     "specstream": {
-      "url": "https://api.specstream.ai/mcp?tools=search",
-      "headers": { "Authorization": "Bearer ${env:SPECSTREAM_API_KEY}" }
+      "url": "https://specstream.ai/mcp"
     }
   }
 }
 ```
 
-**Codex CLI** `~/.codex/config.toml`
+## Keyless Catalog Search Example (cURL)
 
-```toml
-[mcp_servers.specstream]
-url = "https://api.specstream.ai/mcp?tools=search"
-bearer_token_env_var = "SPECSTREAM_API_KEY"
+No API key is required to search all 146,484,199+ verified datasets and receive `url`, `markdown_url`, and `buy_url` fields:
+
+```bash
+curl -s "https://specstream.ai/v1/data/lists/search?q=fda+medical+devices&limit=5" | jq .
 ```
 
-**Claude Desktop** starts local servers only, so every preset runs through SpecStream's stdio proxy on PyPI, [`specstream-mcp-stdio`](https://pypi.org/project/specstream-mcp-stdio/) 1.2.10 or later, which needs [`uv`](https://docs.astral.sh/uv/). `SPECSTREAM_MCP_TOOLS` picks the preset: `search`, `links` or `dora`, or several joined by commas. Leave it out for the full set.
+## Live MCP Tool Call (`find_ready_list`)
 
-```json
-{
-  "mcpServers": {
-    "specstream": {
-      "command": "uvx",
-      "args": ["--from", "specstream-mcp-stdio>=1.2.10", "specstream-mcp-stdio"],
-      "env": {
-        "SPECSTREAM_API_KEY": "YOUR_SPECSTREAM_API_KEY",
-        "SPECSTREAM_MCP_TOOLS": "search"
+```bash
+curl -s -X POST "https://specstream.ai/mcp" \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json, text/event-stream" \
+  -d '{
+    "jsonrpc": "2.0",
+    "id": 1,
+    "method": "tools/call",
+    "params": {
+      "name": "find_ready_list",
+      "arguments": {
+        "query": "sec form adv private equity funds",
+        "limit": 5
       }
     }
-  }
-}
+  }'
 ```
 
-No Node.js and no `mcp-remote` bridge: one Python process speaks stdio to Claude Desktop and Streamable HTTP to `https://api.specstream.ai/mcp?tools=search`.
+## Transparent Pricing
 
-Claude Desktop and Cline cannot read your shell, so the installer writes the key from `SPECSTREAM_API_KEY` into their local config for you.
+* **Single Verified CSV or Excel Download:** $15 to $99 via instant Stripe Checkout with no account required (Apple Pay, Google Pay, Card, Link, Klarna, Revolut Pay, Cartes Bancaires, Bancontact, BLIK, Pix, KakaoPay, NaverPay, Satispay, and Amazon Pay).
+* **Starter Monthly Pro Pass:** $49/month (5,000 rows plus $49 API credit).
+* **Growth Pro Pass:** $199/month.
+* **Free Sign Up Credit:** $2 free credit at https://specstream.ai/data.
 
-Clients that sign in with OAuth (Claude.ai connectors, ChatGPT, Le Chat) take the bare URL `https://api.specstream.ai/mcp` and need no key. Guides for every client: [specstream.ai/docs/mcp](https://specstream.ai/docs/mcp).
+## Featured Live Data Hubs
 
-## Prompts to try
-
-* "Search the web for the 2026 EU AI Act enforcement dates and cite each source."
-* "Read https://docs.python.org/3/whatsnew/3.13.html and list the removed modules."
-* "What is the authority of stripe.com and its 20 strongest referring domains?"
-* "List the subprocessors of notion.so as DORA B_05.01 rows."
-
-Want to see how the page reader compares with other URL to Markdown extractors? [Specstreamai/url-to-markdown-benchmark](https://github.com/Specstreamai/url-to-markdown-benchmark).
-
-## Tests
-
-```sh
-python3 -m unittest discover -s tests -v
-```
-
-## Related data and plans
-
-* Side by side: [SerpApi alternative](https://specstream.ai/alternatives/serpapi), [Exa alternative](https://specstream.ai/alternatives/exa), [Tavily alternative](https://specstream.ai/alternatives/tavily), [Firecrawl alternative](https://specstream.ai/alternatives/firecrawl)
-* Open samples with DOIs: [SpecStream tools](https://zenodo.org/records/23904369) and [Open Web Authority 100K](https://zenodo.org/records/24798026)
-* API reference, quickstarts and the MCP server: [specstream.ai/docs](https://specstream.ai/docs)
-* Every request ready to run in Postman: [SpecStream API collection](https://www.postman.com/specstream-9463290/specstream/collection/b1o0cmn/specstream-api)
-* Ready datasets searched in plain words: [dataset finder](https://specstream.ai/tools/dataset-finder)
-* Current offers: [specstream.ai/deals](https://specstream.ai/deals)
-* Monthly plans: Starter $49, Growth $199 and Scale $499, each fee paid back as API credit; Enterprise from $2,500 a month. Every new account starts with $2 of credit, no card: [specstream.ai/pricing](https://specstream.ai/pricing)
+* Global B2B Deep Matrix: https://specstream.ai/data/global-b2b-deep-matrix-v2-lists
+* US SEC Private Capital and RIA: https://specstream.ai/data/us-sec-private-capital-ria-deep-v2-lists
+* Global SaaS Subprocessors: https://specstream.ai/data/global-saas-subprocessors-deep-v2-lists
+* Global Industrial Trucking Fleets: https://specstream.ai/data/global-industrial-fleet-deep-v2-lists
+* US Healthcare NPI and Dental Practices: https://specstream.ai/data/us-healthcare-npi-deep-v2-lists
+* 2026 B2B Data Market Pricing Index: https://specstream.ai/blog/b2b-data-market-pricing-index-2026-report
+* 50 Agent and BI Workflow Templates: https://github.com/Specstreamai/specstream-workflow-templates
 
 ## License
 
-MIT
+MIT License. Copyright (c) 2026 SpecStream SAS.
